@@ -522,6 +522,11 @@ body.template-contact .contact-product-info a { color: inherit; font: 600 14px/1
 .altar-contact-sent__title { font: 600 14px/17px Inter, Arial, sans-serif; text-transform: uppercase; }
 .altar-contact-sent__code { font: 500 12px/16px Inter, Arial, sans-serif; }
 body.template-contact .contact-form-container > .altar-page-link { align-self: center; }
+/* Contacto directo under the form (Figma 750:1598): rule, then WhatsApp ↔ email at both edges, like Ingresar. */
+body.template-contact .altar-contact-rule { width: 100%; height: 1px; margin: -8px 0 0; border: 0; background: currentColor; opacity: .2; }
+body.template-contact .altar-contact-links { display: flex; margin: -8px 0 0; justify-content: space-between; gap: 12px; color: var(--chrome-fg); text-transform: uppercase; }
+body.template-contact .altar-contact-links a { color: inherit; text-decoration: underline; text-underline-position: from-font; overflow-wrap: anywhere; }
+body.template-contact .altar-contact-links a:hover { opacity: .6; }
 @media (min-width: 750px) and (max-width: 1023px) { body.template-contact .contact-form-container { width: min(480px, 100%); } body.template-contact .contact-form-section { padding-bottom: 94px !important; } }
 @media (max-width: 749px) { body.template-contact .contact-form-container { width: min(327px, 100%); } body.template-contact .contact-form-section { padding-bottom: 88px !important; } }
 
@@ -920,3 +925,32 @@ body.template-cart .bar-progress-active::after, body.template-cart .bar-progress
 .notification-cart-container.js-notification-cart .altar-notif__cart { display: block; width: 100%; height: 40px; margin: 0; padding: 0; color: var(--altar-commerce-background); background: var(--altar-commerce-foreground); border: 0; border-radius: 0; text-transform: uppercase; cursor: pointer; }
 .notification-cart-container.js-notification-cart .altar-notif__cart:hover { opacity: .88; }
 .notification-cart-container.js-notification-cart :is(.notification-close, .altar-notif__cart):focus-visible { outline: 1px solid currentColor; outline-offset: 2px; }
+
+/* Page titles in Minion (Figma «Prueba · Títulos de página en Minion» 1132:23035, approved 29-nov): account, cart, contact,
+   content pages, 404 and password. Minion Plus S Regular 36px (26 on tablet/mobile), sentence case, centred; 64px under
+   the nav (36 on mobile) and 40 to the content (28). Everything else stays Inter Light 12.75 uppercase. The selector
+   repeats the class so it beats the Inter Light !important rule above (spans inside the title included). */
+html body:is([class*="template-account"], .template-cart, .template-contact, .template-page, .template-404, .template-password) :is(.page-header-title.page-header-title.page-header-title, .page-header-title.page-header-title.page-header-title *) {
+  font-family: "Altar Minion", "Minion Pro", Georgia, serif !important; font-size: 36px !important; font-weight: 400 !important;
+  line-height: 1.1 !important; letter-spacing: -.01em !important; text-transform: none !important;
+}
+html body:is([class*="template-account"], .template-cart, .template-contact, .template-page, .template-404, .template-password) .page-header-title.page-header-title.page-header-title { margin: 0; text-align: center; }
+@media (max-width: 1023px) {
+  html body:is([class*="template-account"], .template-cart, .template-contact, .template-page, .template-404, .template-password) :is(.page-header-title.page-header-title.page-header-title, .page-header-title.page-header-title.page-header-title *) { font-size: 26px !important; }
+}
+/* Same air on every page: the page-header section is zeroed and gets its own padding per template (measured live). */
+html body:is([class*="template-account"], .template-cart, .template-contact, .template-page, .template-password) .page-header-title.page-header-title.page-header-title { margin: 0 auto; }
+html body:is([class*="template-account"], .template-cart, .template-contact, .template-page, .template-password) .section-page-header .page-header.page-header { margin: 0 !important; padding: var(--altar-title-pt, 0px) 24px var(--altar-title-pb, 0px) !important; }
+html body:is([class*="template-account"], .template-cart, .template-contact, .template-page, .template-password) .section-page-header .page-header :is(.container, .page-header-title-row, .page-header-title-inner) { margin: 0; padding: 0; min-height: 0; }
+html body:is([class*="template-account"], .template-cart, .template-contact, .template-page, .template-password) .section-page-header .page-header.page-header { transform: translateY(var(--altar-title-shift, 0px)); margin-bottom: var(--altar-title-shift, 0px) !important; }
+body:is([class*="template-account"], .template-cart, .template-page):not(.template-account-login) { --altar-title-pt: 17px; --altar-title-pb: 16px; }
+body.template-contact { --altar-title-pt: 40px; --altar-title-pb: 4px; }
+body.template-contact .contact-form-container > .contact-disclaimer { margin-top: -50px; } /* Botón de arrepentimiento: the note sits under the title (Figma 931:12693) */
+body.template-account-login .login-form-section.login-form-section { padding-top: 16px !important; } /* Ingresar stays centred; title → form 40 */
+@media (max-width: 749px) {
+  body:is([class*="template-account"], .template-cart, .template-page):not(.template-account-login) { --altar-title-pt: 0px; --altar-title-shift: -11px; --altar-title-pb: 4px; }
+  body.template-contact { --altar-title-pt: 12px; --altar-title-pb: 0px; }
+  body.template-contact .contact-form-section.contact-form-section { padding-top: 4px !important; }
+  body.template-contact .contact-form-container > .contact-disclaimer { margin-top: -42px; }
+  body.template-account-login .login-form-section.login-form-section { padding-top: 4px !important; }
+}
