@@ -46,7 +46,7 @@
 	<span class="js-too-many-attempts-countdown"></span>
 </div>
 
-{# Login form · Figma "Ingresar — ES (Layout A) · EN (Layout B)" (755:3820): Email, Contraseña, Entrá, then a rule
+{# Login form · Figma "Ingresar — ES (Layout A) · EN (Layout B)" (755:3820): Email, Contraseña, Ingresar, then a rule
    and "Recuperar contraseña · Crear cuenta". Labels in both languages (.altar-es / .altar-en, the nav switch). #}
 
 <form id="login-form" action="" method="post" class="js-form form altar-login-form" data-store="account-login">
@@ -62,7 +62,7 @@
 	</div>
 
 	<button class="btn btn-primary btn-big btn-block" type="submit" value="{{ 'forms.login.submit' | t }}" name="">
-		<span class="altar-es">Entrá</span><span class="altar-en">Log in</span>
+		<span class="altar-es">Ingresar</span><span class="altar-en">Log in</span>
 		<span class="js-form-spinner form-spinner" style="display:none;">
 			{% include 'snippets/icon.tpl' with { name: 'spinner', size: 16, class: 'icon-loading' } %}
 		</span>
