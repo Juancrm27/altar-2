@@ -25,7 +25,7 @@
 
       {% embed "snippets/forms/form.tpl" with{form_id: 'resetpass-form', submit_custom_class: 'btn-block', submit_text: 'password.send_email' | t } %}
         {% block form_body %}
-          {% embed "snippets/forms/form-input.tpl" with{type_email: true, input_for: 'email', input_value: email, input_name: 'email', input_id: 'email', input_label_text: 'account.email' | t, input_placeholder: 'password.email_placeholder' | t } %}
+          {% embed "snippets/forms/form-input.tpl" with{type_email: true, input_for: 'email', input_value: email, input_name: 'email', input_id: 'email', input_label_text: 'account.email' | t, input_placeholder: 'password.email_placeholder' | t, input_placeholder_en: 'e.g.: youremail@email.com' } %}
             {% block input_label_text %}{{ 'account.email' | t }}{% endblock input_label_text %}
             {% block input_form_alert %}
               {% if failure %}

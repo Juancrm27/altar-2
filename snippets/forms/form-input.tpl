@@ -22,6 +22,8 @@
     // input_name for name
     // input_value for val
     // input_placeholder for placeholder
+    // input_autocomplete: autocomplete token (name, email, tel…)
+    // input_placeholder_en: English placeholder; the language switch swaps it in (static/js/altar-header.js)
     // input_custom_class for custom CSS classes 
     // input_rows for textarea rows
     // input_data_attr for data attributes
@@ -47,12 +49,11 @@
         <textarea
             {% if input_id %}id="{{ input_id }}"{% endif %}
             class="form-control form-control-area {{ input_custom_class }} {% if input_append_content %}form-control-inline{% endif %}" 
-            autocorrect="off" 
-            autocapitalize="off" 
+            autocapitalize="sentences" 
             {% if input_name %}name="{{ input_name }}"{% endif %}
             {% if input_value %}value="{{ input_value }}"{% endif %}
             {% if input_rows %}rows="{{ input_rows }}"{% endif %}
-            {% if input_placeholder %}placeholder="{{ input_placeholder }}"{% endif %}
+            {% if input_placeholder %}placeholder="{{ input_placeholder }}"{% if input_placeholder_en %} data-placeholder-es="{{ input_placeholder }}" data-placeholder-en="{{ input_placeholder_en }}"{% endif %}{% endif %}
             {% if input_data_attr %}data-{{ input_data_attr }}="{{ input_data_val }}"{% endif %}></textarea>
     {% else %}
         <input 
@@ -61,12 +62,12 @@
             class="{% if type_password %}js-password-input{% endif %} form-control {{ input_custom_class }} {% if input_append_content %}form-control-inline{% endif %}" 
             autocorrect="off" 
             autocapitalize="off" 
-            {% if type_password %}autocomplete="off"{% endif %}
+            {% if input_autocomplete %}autocomplete="{{ input_autocomplete }}"{% elseif type_password %}autocomplete="off"{% endif %}
             {% if type_number %}pattern="\d*"{% endif %}
             {% if input_name %}name="{{ input_name }}"{% endif %}
             {% if input_value %}value="{{ input_value }}"{% endif %}
             {% if input_min %}min="{{ input_min }}"{% endif %}
-            {% if input_placeholder %}placeholder="{{ input_placeholder }}"{% endif %}
+            {% if input_placeholder %}placeholder="{{ input_placeholder }}"{% if input_placeholder_en %} data-placeholder-es="{{ input_placeholder }}" data-placeholder-en="{{ input_placeholder_en }}"{% endif %}{% endif %}
             {% if input_data_attr %}data-{{ input_data_attr }}="{{ input_data_val }}"{% endif %}
             {% if input_aria_label %}aria-label="{{ input_aria_label }}"{% endif %}
             {% if input_required %}required{% endif %}

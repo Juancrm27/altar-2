@@ -155,17 +155,17 @@
               <input type="hidden" name="type" value="contact" />
             {% endif %}
 
-            {% embed "snippets/forms/form-input.tpl" with{input_for: 'name', type_text: true, input_name: 'name', input_id: 'name', input_label_text: altar_l_name, input_placeholder: 'contact.name_placeholder' | t } %}
+            {% embed "snippets/forms/form-input.tpl" with{input_for: 'name', type_text: true, input_autocomplete: 'name', input_name: 'name', input_id: 'name', input_label_text: altar_l_name, input_placeholder: 'contact.name_placeholder' | t, input_placeholder_en: 'e.g.: Jane Doe' } %}
             {% endembed %}
 
-            {% embed "snippets/forms/form-input.tpl" with{input_for: 'email', type_email: true, input_name: 'email', input_id: 'email', input_label_text: altar_l_email, input_placeholder: 'contact.email_placeholder' | t } %}
+            {% embed "snippets/forms/form-input.tpl" with{input_for: 'email', type_email: true, input_autocomplete: 'email', input_required: true, input_name: 'email', input_id: 'email', input_label_text: altar_l_email, input_placeholder: 'contact.email_placeholder' | t, input_placeholder_en: 'e.g.: youremail@email.com' } %}
             {% endembed %}
 
             {% if not is_order_cancellation %}
-              {% embed "snippets/forms/form-input.tpl" with{input_for: 'phone', type_tel: true, input_name: 'phone', input_id: 'phone', input_label_text: altar_l_phone, input_placeholder: 'contact.phone_placeholder' | t } %}
+              {% embed "snippets/forms/form-input.tpl" with{input_for: 'phone', type_tel: true, input_autocomplete: 'tel', input_name: 'phone', input_id: 'phone', input_label_text: altar_l_phone, input_placeholder: 'contact.phone_placeholder' | t, input_placeholder_en: 'e.g.: 1123445567' } %}
               {% endembed %}
 
-              {% embed "snippets/forms/form-input.tpl" with{text_area: true, input_for: 'message', input_name: 'message', input_id: 'message', input_rows: '7', input_label_text: altar_l_message, input_placeholder: 'contact.message_placeholder' | t } %}
+              {% embed "snippets/forms/form-input.tpl" with{text_area: true, input_for: 'message', input_name: 'message', input_id: 'message', input_rows: '7', input_label_text: altar_l_message, input_placeholder: 'contact.message_placeholder' | t, input_placeholder_en: 'e.g.: Your message' } %}
               {% endembed %}
             {% endif %}
           {% endblock %}

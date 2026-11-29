@@ -23,7 +23,7 @@
       {% endif %}
       {% embed "snippets/forms/form.tpl" with{form_id: 'address-form', submit_custom_class: 'btn-block', submit_text: 'address.save' | t } %}
         {% block form_body %}
-          {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'name', input_value: result.name | default(address.name), input_name: 'name', input_id: 'name', input_label_text: 'address.name_alias' | t, input_placeholder: 'address.name_placeholder' | t } %}
+          {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'name', input_value: result.name | default(address.name), input_name: 'name', input_id: 'name', input_label_text: 'address.name_alias' | t, input_placeholder: 'address.name_placeholder' | t, input_placeholder_en: 'e.g.: Work' } %}
             {% block input_form_alert %}
               {% if result.errors.name %}
                 <div class="notification-danger notification-left">{{ 'address.name_error' | t }}</div>
@@ -46,7 +46,7 @@
           {% endembed %}
 
           {% if current_language.country == 'BR' %}
-            {% embed "snippets/forms/form-input.tpl" with{type_number: true, input_for: 'number', input_value: result.number | default(address.number), input_name: 'number', input_id: 'number', input_label_text: 'address.number' | t, input_placeholder: 'address.number_placeholder' | t } %}
+            {% embed "snippets/forms/form-input.tpl" with{type_number: true, input_for: 'number', input_value: result.number | default(address.number), input_name: 'number', input_id: 'number', input_label_text: 'address.number' | t, input_placeholder: 'address.number_placeholder' | t, input_placeholder_en: 'e.g.: 1234' } %}
               {% block input_form_alert %}
                 {% if result.errors.number %}
                   <div class="notification-danger notification-left">{{ 'address.number_error' | t }}</div>
@@ -62,7 +62,7 @@
               {% endblock input_form_alert %}
             {% endembed %}
 
-            {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'locality', input_value: result.locality | default(address.locality), input_name: 'locality', input_id: 'locality', input_label_text: 'address.locality' | t, input_placeholder: 'address.locality_placeholder' | t } %}
+            {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'locality', input_value: result.locality | default(address.locality), input_name: 'locality', input_id: 'locality', input_label_text: 'address.locality' | t, input_placeholder: 'address.locality_placeholder' | t, input_placeholder_en: 'e.g.: Palermo' } %}
               {% block input_form_alert %}
                 {% if result.errors.locality %}
                   <div class="notification-danger notification-left">{{ 'address.locality_error' | t }}</div>
@@ -71,7 +71,7 @@
             {% endembed %}
           {% endif %}
 
-          {% embed "snippets/forms/form-input.tpl" with{type_tel: true, input_for: 'zipcode', input_value: result.zipcode | default(address.zipcode), input_name: 'zipcode', input_id: 'zipcode', input_label_text: 'address.zipcode' | t, input_placeholder: 'address.zipcode_placeholder' | t } %}
+          {% embed "snippets/forms/form-input.tpl" with{type_tel: true, input_for: 'zipcode', input_value: result.zipcode | default(address.zipcode), input_name: 'zipcode', input_id: 'zipcode', input_label_text: 'address.zipcode' | t, input_placeholder: 'address.zipcode_placeholder' | t, input_placeholder_en: 'e.g.: 1414' } %}
             {% block input_form_alert %}
               {% if result.errors.zipcode %}
                 <div class="notification-danger notification-left">{{ 'address.zipcode_error' | t }}</div>
@@ -79,7 +79,7 @@
             {% endblock input_form_alert %}
           {% endembed %}
 
-          {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'city', input_value: result.city | default(address.city), input_name: 'city', input_id: 'city', input_label_text: 'address.city' | t, input_placeholder: 'address.city_placeholder' | t } %}
+          {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'city', input_value: result.city | default(address.city), input_name: 'city', input_id: 'city', input_label_text: 'address.city' | t, input_placeholder: 'address.city_placeholder' | t, input_placeholder_en: 'e.g.: Buenos Aires' } %}
             {% block input_form_alert %}
               {% if result.errors.city %}
                 <div class="notification-danger notification-left">{{ 'address.city_error' | t }}</div>
@@ -87,7 +87,7 @@
             {% endblock input_form_alert %}
           {% endembed %}
 
-          {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'province', input_value: result.province | default(address.province), input_name: 'province', input_id: 'province', input_label_text: 'address.province' | t, input_placeholder: 'address.province_placeholder' | t } %}
+          {% embed "snippets/forms/form-input.tpl" with{type_text: true, input_for: 'province', input_value: result.province | default(address.province), input_name: 'province', input_id: 'province', input_label_text: 'address.province' | t, input_placeholder: 'address.province_placeholder' | t, input_placeholder_en: 'e.g.: Buenos Aires' } %}
             {% block input_form_alert %}
               {% if result.errors.province %}
                 <div class="notification-danger notification-left">{{ 'address.province_error' | t }}</div>
@@ -104,7 +104,7 @@
             {% endblock input_form_alert %}
           {% endembed %}
 
-          {% embed "snippets/forms/form-input.tpl" with{type_tel: true, input_for: 'phone', input_value: result.phone | default(address.phone), input_name: 'phone', input_id: 'phone', input_label_text: 'address.phone' | t, input_placeholder: 'address.phone_placeholder' | t } %}
+          {% embed "snippets/forms/form-input.tpl" with{type_tel: true, input_for: 'phone', input_value: result.phone | default(address.phone), input_name: 'phone', input_id: 'phone', input_label_text: 'address.phone' | t, input_placeholder: 'address.phone_placeholder' | t, input_placeholder_en: 'e.g.: 1123445567' } %}
             {% block input_form_alert %}
               {% if result.errors.phone %}
                 <div class="notification-danger notification-left">{{ 'address.phone_error' | t }}</div>

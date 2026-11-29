@@ -954,3 +954,35 @@ body.template-account-login .login-form-section.login-form-section { padding-top
   body.template-contact .contact-form-container > .contact-disclaimer { margin-top: -42px; }
   body.template-account-login .login-form-section.login-form-section { padding-top: 4px !important; }
 }
+
+/* Form fields on every utility page (contact, login/register/reset, account, password) — review 29-nov:
+   one 44px field (touch target), text and placeholder start at the same 14px inset, the placeholder is the page colour
+   at 55 % (readable on sage and navy), a 160px message box, a visible hover/focus border, and NO white box when the
+   browser autofills (the UA background is held off with a long transition; the typed colour stays the page colour).
+   Mobile uses 16px so iOS doesn't zoom into the field. */
+html body:is([class*="template-account"], .template-contact, .template-password) .main-content :is(input.form-control, textarea.form-control, select.form-control) {
+  box-sizing: border-box; width: 100%; height: 44px; margin: 0; padding: 0 14px !important;
+  border: 1px solid color-mix(in srgb, var(--chrome-fg) 35%, transparent) !important; border-radius: 4px;
+  color: var(--chrome-fg) !important; -webkit-text-fill-color: var(--chrome-fg); caret-color: var(--chrome-fg);
+  background: transparent !important; box-shadow: none !important; line-height: 20px !important; text-align: left;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+html body:is([class*="template-account"], .template-contact, .template-password) .main-content textarea.form-control {
+  height: auto; min-height: 160px; padding: 12px 14px !important; resize: vertical;
+}
+html body:is([class*="template-account"], .template-contact, .template-password) .main-content :is(input.form-control, textarea.form-control)::placeholder {
+  color: var(--chrome-fg); -webkit-text-fill-color: var(--chrome-fg); opacity: .55;
+}
+html body:is([class*="template-account"], .template-contact, .template-password) .main-content :is(input.form-control, textarea.form-control, select.form-control):hover {
+  border-color: color-mix(in srgb, var(--chrome-fg) 60%, transparent) !important;
+}
+html body:is([class*="template-account"], .template-contact, .template-password) .main-content :is(input.form-control, textarea.form-control, select.form-control):focus {
+  outline: 0; border-color: var(--chrome-fg) !important; box-shadow: 0 0 0 1px var(--chrome-fg) !important;
+}
+html body:is([class*="template-account"], .template-contact, .template-password) .main-content :is(input, textarea, select):is(:-webkit-autofill, :autofill) {
+  -webkit-text-fill-color: var(--chrome-fg) !important; caret-color: var(--chrome-fg);
+  -webkit-box-shadow: 0 0 0 1px transparent inset; transition: background-color 600000s 0s, color 600000s 0s;
+}
+@media (max-width: 749px) {
+  html body:is([class*="template-account"], .template-contact, .template-password) .main-content :is(input.form-control, textarea.form-control, select.form-control) { font-size: 16px !important; }
+}
