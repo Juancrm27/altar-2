@@ -58,6 +58,8 @@ html.is-altar-home:not(.altar-home-v3) .altar-nav--v3 .altar-nav__layout-switch 
 :root .altar-nav--v3 .altar-nav__experience-divider { display: block; width: 14px; height: 1px; flex: 0 0 14px; background: currentColor; opacity: 1; }
 :root .altar-nav--v3 .altar-nav__menu { display: flex; align-items: center; gap: 16px; font: inherit; text-transform: inherit; }
 :root .altar-nav--v3 .altar-nav__commerce { display: flex; align-items: center; gap: 16px; }
+/* Hola → Buscar keeps the links' 16px (no 40px hole between the menu and commerce, feedback 29-nov). */
+@media (min-width: 1024px) { :root .altar-nav--v3 .altar-nav__menu { margin-right: -24px; } }
 :root .altar-nav--v3 .altar-nav__account { display: block; margin-right: -6px; } /* Ingresar ↔ (0): 10px in Figma */
 :root .altar-nav--v3 .altar-nav__cart-wrap { display: block; }
 :root .altar-nav--v3 .altar-nav__cart { display: block; white-space: nowrap; }
