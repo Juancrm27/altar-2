@@ -118,10 +118,12 @@
               </div>
               <a class="altar-page-link" href="{{ store.products_url }}"><span class="altar-es">Volver a la colección</span><span class="altar-en">Back to the collection</span></a>
             {% else %}
+              {# Figma «Contacto · Enviado (formulario simple)» 1130:22971 / 1130:23008: the box, then back to the collection. #}
               <div class="alert alert-success altar-contact-sent" data-component="contact-success-message">
-                <strong class="altar-contact-sent__title"><span class="altar-es">¡Gracias por escribirnos!</span><span class="altar-en">Thanks for writing to us!</span></strong>
-                <p class="contact-success-followup"><span class="altar-es">Vamos a responderte apenas veamos tu mensaje.</span><span class="altar-en">We'll reply as soon as we see your message.</span></p>
+                <strong class="altar-contact-sent__title"><span class="altar-es">¡Gracias! Tu mensaje fue enviado</span><span class="altar-en">Thank you! Your message was sent</span></strong>
+                <p class="contact-success-followup"><span class="altar-es">Te respondemos a la brevedad.</span><span class="altar-en">We’ll get back to you soon.</span></p>
               </div>
+              <a class="altar-page-link" href="{{ store.products_url }}"><span class="altar-es">Volver a la colección</span><span class="altar-en">Back to the collection</span></a>
             {% endif %}
           {% else %}
             <div class="alert alert-danger">{{ 'contact.need_name_email' | t }}</div>
@@ -132,6 +134,8 @@
           <p class="contact-disclaimer altar-page-lead" data-component="order-cancellation-disclaimer"><span class="altar-es">Si te arrepentiste de una compra, podés pedir la cancelación enviando este formulario <strong>con tu número de orden.</strong> Tenés como máximo hasta 10 días corridos desde que recibiste el producto.</span><span class="altar-en">If you changed your mind about a purchase, you can request its cancellation by sending this form <strong>with your order number.</strong> You have up to 10 calendar days from the day you received the product.</span></p>
         {% endif %}
 
+        {% set altar_contact_sent = contact and contact.success %}
+        {% if not altar_contact_sent %}
         {% set altar_send %}<span class="altar-es">Enviar</span><span class="altar-en">Send</span>{% endset %}
         {% set altar_l_name %}<span class="altar-es">Nombre</span><span class="altar-en">Name</span>{% endset %}
         {% set altar_l_email %}Email{% endset %}
@@ -166,6 +170,18 @@
             {% endif %}
           {% endblock %}
         {% endembed %}
+
+        {# Figma «Contacto» 750:1598: under a rule, direct contact — WhatsApp ↔ email, like Ingresar's link row. #}
+        {% if not is_order_cancellation and not is_order_cancellation_without_id %}
+          {% set altar_contact_whatsapp = section.settings.contact_whatsapp | default(store.whatsapp) | default('https://wa.me/541157991078') %}
+          {% set altar_contact_mail = section.settings.contact_email | default('altarmundi@gmail.com') %}
+          <hr class="altar-contact-rule">
+          <p class="altar-contact-links">
+            <a href="{{ altar_contact_whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href="mailto:{{ altar_contact_mail }}">{{ altar_contact_mail }}</a>
+          </p>
+        {% endif %}
+        {% endif %}
       </div>
     </div>
   {% if page_width %}
@@ -182,6 +198,23 @@
   "limit": 1,
   "presets": [{"name": "t:names.contact_form"}],
   "settings": [
+    {
+      "type": "header",
+      "content": "Contacto directo (debajo del formulario)"
+    },
+    {
+      "type": "setting",
+      "setting_type": "text",
+      "id": "contact_email",
+      "label": "Email",
+      "default": "altarmundi@gmail.com"
+    },
+    {
+      "type": "setting",
+      "setting_type": "url",
+      "id": "contact_whatsapp",
+      "label": "WhatsApp (ej. https://wa.me/5411…) · vacío = el del admin"
+    },
     {
       "type": "header",
       "content": "t:names.design"

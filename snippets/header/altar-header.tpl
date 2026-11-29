@@ -2,7 +2,7 @@
   Altar navigation v3 · Figma "Navigation / Site / Desktop" (768:1698) and "Navigation / Site / Mobile" (773:3948).
   One bar on every page. Labels come in both languages (.altar-es / .altar-en): the switch picks ES (off, #C6CA9F)
   or EN (on, #091E2B) and the choice holds for the whole visit (static/js/altar-header.js). On the home the same
-  switch also changes layout A / B. PLAY opens the Spotify playlist. Hola / Hello opens an email.
+  switch also changes layout A / B. PLAY opens the Spotify playlist. Hola / Hello opens the contact page.
   Desktop: switch · PLAY | Colección · Collab · Hola | Buscar · Ingresar · (0). Search opens inline as an underline field.
   Tablet / mobile: switch · PLAY · MENU · (0); MENU unfolds one row (links, Ingresar, magnifier) under a rule.
 #}
@@ -20,15 +20,13 @@
 {% set altar_collection_url = section.settings.altar_collection_url | default(store.products_url) %}
 {% set altar_star_url = section.settings.altar_star_url %}
 {% set altar_spotify_url = section.settings.altar_spotify_url | default('https://open.spotify.com/playlist/4u5jTDz4fqFHfjSqXiAtNN?si=ca78c9d4614a4abe') %}
-{# Hola / Hello opens an email (Sofi). The contact page template stays available. #}
-{% set altar_contact_email = section.settings.altar_contact_email | default('altarmundi@gmail.com') %}
 {% set altar_star_active = altar_star_url and template == 'category' and category is defined and category.url
 	and (category.url == altar_star_url or category.url in altar_star_url or altar_star_url in category.url) %}
 {% set altar_account_url = customer ? store.customer_home_url : store.customer_login_url %}
 
 {% set altar_links %}<a href="{{ altar_collection_url }}"{% if altar_page == 'shop' and not altar_star_active %} class="is-active" aria-current="page"{% endif %}><span class="altar-es">Colección</span><span class="altar-en">Collection</span></a>
 {% if altar_star_url %}<a href="{{ altar_star_url }}"{% if altar_star_active %} class="is-active" aria-current="page"{% endif %}><span class="altar-es">Collab</span><span class="altar-en">Collab</span></a>{% else %}<span class="altar-nav__pending" aria-disabled="true" title="Página Collab pendiente de configurar"><span class="altar-es">Collab</span><span class="altar-en">Collab</span></span>{% endif %}
-<a href="mailto:{{ altar_contact_email }}"><span class="altar-es">Hola</span><span class="altar-en">Hello</span></a>{% endset %}
+<a href="{{ store.contact_url }}"{% if altar_page == 'contacto' %} class="is-active" aria-current="page"{% endif %}><span class="altar-es">Hola</span><span class="altar-en">Hello</span></a>{% endset %}
 {% set altar_account_label %}{% if customer %}<span class="altar-es">Cuenta</span><span class="altar-en">Account</span>{% else %}<span class="altar-es">Ingresar</span><span class="altar-en">Log in</span>{% endif %}{% endset %}
 {% set altar_search_icon %}<svg class="altar-nav__search-icon" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="5" cy="5" r="3.9"/><path d="M7.9 7.9 11 11"/></svg>{% endset %}
 

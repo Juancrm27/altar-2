@@ -243,15 +243,6 @@
     {
       "type": "setting",
       "setting_type": "text",
-      "id": "altar_contact_email",
-      "label": "Hola · correo",
-      "default": "altarmundi@gmail.com",
-      "info": "El link Hola abre un mail a esta dirección.",
-      "visible_if": "{{ section.settings.header_style == 'altar' }}"
-    },
-    {
-      "type": "setting",
-      "setting_type": "text",
       "id": "altar_spotify_url",
       "label": "PLAY · playlist de Spotify",
       "default": "https://open.spotify.com/playlist/4u5jTDz4fqFHfjSqXiAtNN?si=ca78c9d4614a4abe",
