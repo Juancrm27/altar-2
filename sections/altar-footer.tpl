@@ -4,6 +4,13 @@
 
 {{ component('nubesdk-slot', { type: "before_footer" }) }}
 {% if template == 'home' %}
+{# Stones background (06 + footer share one texture): the panel image replaces the bundled one, per layout. #}
+{% set texture_a = footer_settings.stones_texture_a and footer_settings.stones_texture_a starts with '@media-lib:' ? (footer_settings.stones_texture_a | resolve_media) : null %}
+{% set texture_b = footer_settings.stones_texture_b and footer_settings.stones_texture_b starts with '@media-lib:' ? (footer_settings.stones_texture_b | resolve_media) : null %}
+{% if texture_a or texture_b %}<style>
+{% if texture_a %}html.altar-home-v3:not([data-altar-home-layout="b"]) { --v3-texture: url("{{ texture_a.sourceUrl }}") !important; }{% endif %}
+{% if texture_b %}html.altar-home-v3[data-altar-home-layout="b"] { --v3-texture: url("{{ texture_b.sourceUrl }}") !important; }{% endif %}
+</style>{% endif %}
 <div class="altar-closing-v2 altar-v3-closing" id="closing" style="--closing-bg-a: {{ footer_settings.background_color | default('#c6ca9f') }}; --closing-fg-a: {{ footer_settings.text_color | default('#091e2b') }}; --closing-bg-b: {{ footer_settings.alternate_background | default('#091e2b') }}; --closing-fg-b: {{ footer_settings.alternate_text | default('#c6ca9f') }};"><div class="altar-closing-v2__scene" data-altar-closing-stage role="img" aria-label="Piedras tridimensionales de Altar"></div>{% include 'snippets/altar-grain.tpl' with { grain_id: 'closing-footer', grain_class: '' } %}</div>{% endif %}
 {# The stones area closes BEFORE the footer (as in .dev/preview.html): stones above, then the footer on the same
    texture. Wrapping the footer inside it put the links on top of the stones in Tiendanube (27-nov). #}
@@ -12,12 +19,13 @@
   Footer v3 · Figma "Footer / Illustrator" (819:4095), from Sofi's Illustrator. Same on every page, in the
   page language: ES on #C6CA9F, EN on #091E2B (html[data-altar-home-layout="b"]). Newsletter always open on top
   (EMAIL ____ ENVIAR) — Cartas / Newsletter just takes you to that field —, one row of links (mobile shortens IG · TT · YT), then Tiendanube's required legal row.
-  No Contacto and no Info (Sofi). Social URLs come from the store admin, with Altar's accounts as fallback.
+  No Contacto and no Info (Sofi). Social URLs come from the panel, then the store admin, then Altar's accounts.
 #}
-{% set altar_instagram = store.instagram | default('https://www.instagram.com/altarmundi/') %}
-{% set altar_tiktok = store.tiktok | default('https://www.tiktok.com/@altarmundi') %}
-{% set altar_youtube = store.youtube | default('https://www.youtube.com/@sofiaguevara') %}
-{% set altar_whatsapp = store.whatsapp | default('https://wa.me/541157991078') %}
+{# Link order: panel (Pie de página Altar → Links) → store admin → Altar's accounts. #}
+{% set altar_instagram = footer_settings.instagram_url | default(store.instagram) | default('https://www.instagram.com/altarmundi/') %}
+{% set altar_tiktok = footer_settings.tiktok_url | default(store.tiktok) | default('https://www.tiktok.com/@altarmundi') %}
+{% set altar_youtube = footer_settings.youtube_url | default(store.youtube) | default('https://www.youtube.com/@sofiaguevara') %}
+{% set altar_whatsapp = footer_settings.whatsapp_url | default(store.whatsapp) | default('https://wa.me/541157991078') %}
 <div
   class="altar-footer altar-footer--v3 js-hide-footer-while-scrolling"
   data-store="footer"
@@ -117,6 +125,50 @@
       "id": "alternate_text",
       "label": "Noche (Inglés) · Texto",
       "default": "#c6ca9f"
+    },
+    {
+      "type": "header",
+      "content": "Piedras 3D del inicio · imagen de fondo"
+    },
+    {
+      "type": "setting",
+      "setting_type": "image_picker",
+      "id": "stones_texture_a",
+      "label": "Fondo · Día (Español) · vacío = textura de Altar"
+    },
+    {
+      "type": "setting",
+      "setting_type": "image_picker",
+      "id": "stones_texture_b",
+      "label": "Fondo · Noche (Inglés) · vacío = textura de Altar"
+    },
+    {
+      "type": "header",
+      "content": "Links de redes"
+    },
+    {
+      "type": "setting",
+      "setting_type": "url",
+      "id": "instagram_url",
+      "label": "Instagram"
+    },
+    {
+      "type": "setting",
+      "setting_type": "url",
+      "id": "tiktok_url",
+      "label": "TikTok"
+    },
+    {
+      "type": "setting",
+      "setting_type": "url",
+      "id": "youtube_url",
+      "label": "YouTube"
+    },
+    {
+      "type": "setting",
+      "setting_type": "url",
+      "id": "whatsapp_url",
+      "label": "WhatsApp (ej. https://wa.me/5411…)"
     },
     {
       "type": "header",

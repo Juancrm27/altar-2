@@ -8,7 +8,11 @@
         "background_color": "#c6ca9f",
         "text_color": "#091e2b",
         "show_newsletter": true,
-        "copyright_name": "altar"
+        "copyright_name": "altar",
+        "instagram_url": "https://www.instagram.com/altarmundi/",
+        "tiktok_url": "https://www.tiktok.com/@altarmundi",
+        "youtube_url": "https://www.youtube.com/@sofiaguevara",
+        "whatsapp_url": "https://wa.me/541157991078"
       }
     }
   },
