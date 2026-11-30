@@ -986,3 +986,12 @@ html body:is([class*="template-account"], .template-contact, .template-password)
 @media (max-width: 749px) {
   html body:is([class*="template-account"], .template-contact, .template-password) .main-content :is(input.form-control, textarea.form-control, select.form-control) { font-size: 16px !important; }
 }
+
+/* Payment-method price ("$270.000,00 con Efectivo/transferencia", 30-nov): always in Altar orange #E95031, full
+   strength, on the product page, the cards and the quick view — only shown when the product has that discount. */
+:root { --altar-payment-discount: #e95031; }
+html body .section-main-product .altar-product .product-payment-discount-price,
+html body .section-main-product .altar-product .product-payment-discount-price *,
+html body :is(.altar-shop-grid, .section-related-products, .altar-search-suggestions, .section-product-list, .js-quickshop-modal, #quickshop-modal) :is(.product-item-payment-discount, .product-item-payment-discount *, .product-payment-discount-price, .product-payment-discount-price *) {
+  color: var(--altar-payment-discount) !important; opacity: 1 !important;
+}
