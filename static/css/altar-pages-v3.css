@@ -1000,3 +1000,19 @@ html body :is(.altar-shop-grid, .section-related-products, .altar-search-suggest
    out price or "only N left" line. "Agotado / Sold out" stays (it says the product cannot be bought). The product page
    keeps all of it. */
 html body :is(.altar-shop-grid, .section-related-products, .altar-search-suggestions, .section-product-list) .product-item :is(.product-item-payment-discount, .product-item-installments, .product-item-discount, .product-item-price-compare, .product-item-stock-notice:not(.altar-sold-out)) { display: none !important; }
+
+/* Cart drawer on phones (30-nov): the fixed bottom block (shipping + totals + buttons) took 60 % of the screen and left
+   the products a thin strip. On phones the whole drawer scrolls as one page (products, then shipping and totals) and
+   only "Iniciar checkout" + "Seguir comprando" stay pinned at the bottom. Tighter header and gaps; no empty space
+   above the first product. */
+@media (max-width: 767px) {
+  #modal-cart.altar-cart .modal-header { height: 56px; min-height: 56px; flex-basis: 56px; border-bottom-color: color-mix(in srgb, var(--cart-fg) 20%, transparent); }
+  #modal-cart.altar-cart .modal-body { display: block; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #modal-cart.altar-cart .altar-cart__scroll { display: flex; overflow: visible; gap: 0; padding: 16px var(--cart-pad-x) 20px; }
+  #modal-cart.altar-cart .altar-cart__scroll > :not(.js-ajax-cart-list):not(:empty) { margin-top: 0; margin-bottom: 16px; }
+  #modal-cart.altar-cart .altar-cart__summary { max-height: none; overflow: visible; gap: 12px; padding: 16px var(--cart-pad-x) 0; }
+  #modal-cart.altar-cart .altar-cart__summary > .js-visible-on-cart-filled:last-child {
+    position: sticky; bottom: 0; z-index: 2; margin: 4px calc(var(--cart-pad-x) * -1) 0; padding: 12px var(--cart-pad-x) calc(12px + env(safe-area-inset-bottom));
+    background: var(--cart-bg); border-top: 1px solid color-mix(in srgb, var(--cart-fg) 20%, transparent);
+  }
+}
