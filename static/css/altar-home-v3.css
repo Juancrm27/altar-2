@@ -380,7 +380,7 @@ html.altar-home-v3 .altar-footer-min > .altar-section-grain { z-index: 1; }
 
   /* 02 (Figma 1015:19752): one Minion 19 / 152 % block in a 278 column (56 px margins), justified with each
      paragraph's last line set left; the DROP label spread across it, one empty line above the copy. */
-  html.altar-home-v3 .altar-v3-statement { height: var(--v3-statement-height); min-height: 0; padding: 0 20px; align-items: center; } /* 20 px sides like the page gutter (30-nov) */
+  html.altar-home-v3 .altar-v3-statement { height: var(--v3-statement-height); min-height: 0; padding: 0 56px; align-items: center; } /* 56 px sides (Figma 1015:19752) */
   html.altar-home-v3 .altar-v3-statement__body { gap: 1.52em; font-size: 19px; line-height: 1.52; }
   html.altar-home-v3 .altar-v3-statement__label { line-height: 1.52; letter-spacing: 0; }
 
@@ -495,9 +495,9 @@ html.altar-home-v3 body .altar-manifesto__oracle .altar-solar__fortune-share but
   html.altar-home-v3 .altar-v3-manifesto__title { margin-bottom: 24px; font-size: 12px; line-height: 16px; letter-spacing: .06em; }
 }
 @media (max-width: 749px) {
-  /* Mobile: wider column (20 px sides, 30-nov), 17 px body set left (justified narrow lines open rivers), a smaller tracked
+  /* Mobile: 56 px sides (Figma), 17 px body set left (justified narrow lines open rivers), a smaller tracked
      title so it no longer reads like the body, and less air between the copy and the card. */
-  html.altar-home-v3 body.template-home .altar-manifesto-v2 { padding: 88px 20px 64px; } /* 20 px sides like the page gutter */
+  html.altar-home-v3 body.template-home .altar-manifesto-v2 { padding: 88px 56px 64px; } /* 56 px sides (Figma 1015:19772) */
   html.altar-home-v3 .altar-manifesto-v2 .altar-closing__content { gap: 80px; }
   html.altar-home-v3 .altar-v3-manifesto { margin-top: 24px; font-size: 17px; line-height: 1.6; }
   html.altar-home-v3 .altar-v3-manifesto__title { margin-bottom: 24px; font-size: 13px; line-height: 1.4; letter-spacing: .06em; }
