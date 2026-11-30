@@ -592,3 +592,16 @@
 
   .altar-footer__platform .claim-link > span:not(.claim-text) { display: none; }
 }
+
+/* Footer always at the bottom (30-nov): on short pages (empty category such as Collab «Próximamente», cart, 404) the
+   main content grows to fill the screen, so the footer sits at the bottom edge instead of mid-page. Long pages are
+   unchanged. The home lays out its own sections. */
+body:not(.template-home) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+body:not(.template-home) > main.main-content {
+  flex: 1 0 auto;
+}
