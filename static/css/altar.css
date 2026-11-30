@@ -124,7 +124,7 @@ html.is-altar-home :is(.js-modal-private, .notification-cart-container) {
 .altar-collection__photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease-out; }
 a.altar-collection__photo { display: block; color: inherit; }
 .altar-collection__photo:hover img { transform: scale(1.05); }
-.altar-cursor-badge { position: fixed; top: 0; left: 0; z-index: 90; display: none; align-items: center; pointer-events: none; will-change: transform; font: 400 calc(12 * var(--u))/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: -.03em; text-transform: uppercase; }
+.altar-cursor-badge { position: fixed; top: 0; left: 0; z-index: 90; display: none; align-items: center; pointer-events: none; will-change: transform; font: 300 12.75px/1 Inter, Arial, sans-serif; letter-spacing: 0; text-transform: uppercase; } /* Inter Light like the nav (30-nov) */
 .altar-cursor-badge.is-enabled { display: flex; }
 .altar-cursor-badge__label, .altar-cursor-badge__arrow { display: grid; height: calc(20 * var(--u)); place-items: center; overflow: hidden; color: var(--altar-secondary); white-space: nowrap; background: var(--altar-primary); border-radius: calc(2 * var(--u)); transition: max-width 120ms ease-in-out, width 120ms ease-in-out, padding 120ms ease-in-out, margin 120ms ease-in-out, opacity 120ms ease-in-out; }
 .altar-cursor-badge__label { max-width: 0; padding: calc(4 * var(--u)) 0; margin-right: 0; opacity: 0; }
@@ -137,6 +137,9 @@ a.altar-collection__photo { display: block; color: inherit; }
 .altar-solar__campaign-image, .altar-solar__ground-campaign-media { cursor: grab; }
 .altar-cursor-badge.is-active .altar-cursor-badge__label { max-width: calc(200 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)); margin-right: calc(2 * var(--u)); opacity: 1; }
 .altar-cursor-badge.is-active .altar-cursor-badge__arrow { width: calc(20 * var(--u)); padding: calc(4 * var(--u)); opacity: 1; }
+/* No arrow / move icon (30-nov): the badge is only the word. */
+.altar-cursor-badge .altar-cursor-badge__arrow { display: none; }
+.altar-cursor-badge.is-active .altar-cursor-badge__label { margin-right: 0; }
 
 .altar-solar__horizon { --floor-color: var(--horizon-color, #ff9c71); --glow-color: var(--horizon-color, #ff9c71); position: absolute; inset: auto 0 0; z-index: 1; height: calc(var(--floor-height, 0px) + var(--bloom-height, calc(900 * var(--u)))); pointer-events: none; }
 .altar-solar__horizon::before { content: ""; position: absolute; right: -15%; bottom: calc(var(--floor-height, 0px) - var(--bloom-blur, calc(55 * var(--u)))); left: -15%; height: calc(var(--bloom-height, calc(900 * var(--u))) + var(--bloom-blur, calc(55 * var(--u)))); opacity: var(--bloom-intensity, 1); background: radial-gradient(ellipse 60% 100% at 50% 100%, var(--glow-color) 0, color-mix(in srgb, var(--glow-color) 45%, transparent) 35%, transparent 75%), linear-gradient(to top, color-mix(in srgb, var(--glow-color) 70%, transparent) 0, transparent 60%); filter: blur(var(--bloom-blur, calc(55 * var(--u)))); }
