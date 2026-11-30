@@ -649,16 +649,31 @@ const DEFAULT_LIGHTING = {
   sunSoftTexture: 0.06,
   sunSoftBrightness: 1,
   planetStyle: "Sofi",
-  planetSoftness: 0.8,
-  planetShadow: 0.42,
-  planetSheen: 0.28,
+  // Mystery (30-nov): light from the side, the far half sinks into the dark sky like something seen from far away.
+  planetSoftness: 0.15,
+  planetShadow: 0.03,
+  planetSheen: 0.2,
   planetEdge: 0.45,
   planetGrain: 0.1,
   planetTexture: 0.18,
-  planetGlow: 0.12,
+  planetGlow: 0,
+  planetLightFront: 0.3,
   planetSaturation: 1,
+  // Presence (30-nov): planets keep their colour but step back from the hero film: less light, a little see-through.
+  planetBrightness: 0.3,
+  planetOpacity: 0.8,
   planetLightFromSun: true,
   planetLightAngle: 135,
+  // v3 orbit swing: arc length (in sun diameters) each planet travels along its orbit, and its pace.
+  orbitSwing: 0.5,
+  orbitSwingSpeed: 1,
+  // Orbit inclination: 0° = seen from above (round), 85° = almost edge-on (flat).
+  orbitSwingTilt: 63,
+  orbitSwingDirection: "Izquierda → derecha",
+  // Each planet's own slow float around its place (share of the sun's diameter).
+  orbitFloat: 0.05,
+  orbitSpread: 1,
+  planetScale: 1,
   // Panel "Sol → Junto a la foto" (v3 only): the 3D sun, unchanged in look, is sized and placed against the hero
   // film (client mock-up). Size (the sun's diameter) and X are % of the film's width (X from its right edge to
   // the sun's centre), Y is where the sun's bottom edge sits, in % of the film's height from its top.
@@ -815,7 +830,16 @@ const V3_NIGHT_LIGHTING = {
   // Same sun anchor as day (beside the film); the planets orbit around it. Same sun colour and brightness.
   filmSun: true,
   sunEmissive: V3_LIGHTING.sunEmissive,
-  sunEmissiveColor: V3_SUN_COLOR,
+  // Night sun a warmer yellow (30-nov, picked in the panel); the day sun keeps Sofi's cream.
+  sunEmissiveColor: "#ffe894",
+  // Night (30-nov): the sun and its halo ~36 % dimmer so the sky stays behind the film.
+  sunSoftBrightness: 0.64,
+  sunGlowIntensity: 0.26,
+  sunGlowSize: 2.65,
+  // Calmer stars (30-nov): slower, softer twinkle and a slower drift.
+  twinkleSpeed: 2.5,
+  twinkleAmount: 0.25,
+  starDrift: 0.35,
   // Night: sun, planets, stars and shooting stars (Sofi).
   shootingEnabled: true,
   shootingPauseMin: V3_LIGHTING.shootingPauseMin,
@@ -1513,14 +1537,17 @@ function tintPlanet(mesh, color) {
 // light, a soft edge and a fine grain. The model's own texture can come back as a light relief ("Textura").
 // Every planet shares one uniforms bag, so the "Planetas · estilo" panel updates them all at once.
 const PLANET_STYLE_UNIFORMS = {
-  uSoftness: { value: 0.8 },
-  uShadow: { value: 0.42 },
+  uSoftness: { value: 0.15 },
+  uShadow: { value: 0.03 },
+  uFront: { value: 0.3 },
   uSheen: { value: 0.28 },
   uEdge: { value: 0.45 },
   uGrain: { value: 0.1 },
   uTexture: { value: 0.18 },
   uGlow: { value: 0.12 },
   uSaturation: { value: 1 },
+  uBrightness: { value: 0.3 },
+  uOpacity: { value: 0.8 },
   uFromSun: { value: 1 },
   uLightAngle: { value: (135 * Math.PI) / 180 },
   uSunView: { value: new THREE.Vector3() },
@@ -1552,7 +1579,7 @@ function softPlanetMaterial(color, map) {
     fragmentShader: `
       uniform vec3 uColor;
       uniform sampler2D uMap;
-      uniform float uHasMap, uMeanLum, uSoftness, uShadow, uSheen, uEdge, uGrain, uTexture, uGlow, uSaturation, uFromSun, uLightAngle;
+      uniform float uHasMap, uMeanLum, uSoftness, uShadow, uSheen, uEdge, uGrain, uTexture, uGlow, uFront, uSaturation, uBrightness, uOpacity, uFromSun, uLightAngle;
       uniform vec3 uSunView;
       varying vec3 vNormalView;
       varying vec3 vCenterView;
@@ -1564,7 +1591,7 @@ function softPlanetMaterial(color, map) {
         vec2 toSun = uSunView.xy - vCenterView.xy;
         vec2 fixedDir = vec2(cos(uLightAngle), sin(uLightAngle));
         vec2 dir2 = normalize(mix(fixedDir, length(toSun) > 0.0001 ? normalize(toSun) : fixedDir, uFromSun));
-        vec3 L = normalize(vec3(dir2 * 0.85, 0.75));
+        vec3 L = normalize(vec3(dir2 * 0.85, uFront));
         float ndl = dot(n, L);
         // Wrapped light: Suavidad 1 spreads it over the whole disc, Sombra is how dark the far side gets at most.
         float wrap = clamp((ndl + uSoftness) / (1.0 + uSoftness), 0.0, 1.0);
@@ -1584,10 +1611,12 @@ function softPlanetMaterial(color, map) {
         col += uGlow * base;
         // Fine grain, fixed to the screen like a print.
         col *= 1.0 + (hash(floor(gl_FragCoord.xy)) - 0.5) * uGrain;
+        // Presence: same hue, less light, so the planets sit behind the film.
+        col *= uBrightness;
         // Soft edge: the rim fades out instead of a hard cut.
         float facing = clamp(n.z, 0.0, 1.0);
         float alpha = smoothstep(0.0, max(uEdge, 0.001) * 0.6, facing);
-        gl_FragColor = vec4(col, alpha);
+        gl_FragColor = vec4(col, alpha * uOpacity);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -2409,7 +2438,15 @@ ${stonePositionsMarkup(1)}
           <label>Refresco FPS <span><input type="range" min="1" max="24" step="1" data-lighting="grainSpeed"><output></output></span></label>
           ${IS_V3_HOME ? "" : `<label>Grano secc. 3·4 <span><input type="range" min="0" max="0.5" step="0.01" data-lighting="sectionGrainOpacity"><output></output></span></label>`}
         </details>
-        <details><summary>Órbitas</summary>
+        <details><summary>Órbitas</summary>${IS_V3_HOME ? `
+          <label>Escala órbitas <span><input type="range" min="0.3" max="2.5" step="0.01" data-lighting="orbitSpread"><output></output></span></label>
+          <label>Tamaño planetas <span><input type="range" min="0.3" max="3" step="0.01" data-lighting="planetScale"><output></output></span></label>
+          <label>Recorrido <span><input type="range" min="0" max="2" step="0.01" data-lighting="orbitSwing"><output></output></span></label>
+          <label>Velocidad <span><input type="range" min="0" max="5" step="0.05" data-lighting="orbitSwingSpeed"><output></output></span></label>
+          <label>Inclinación ° <span><input type="range" min="0" max="85" step="1" data-lighting="orbitSwingTilt"><output></output></span></label>
+          <label class="is-select">Sentido <select data-lighting="orbitSwingDirection"><option>Izquierda → derecha</option><option>Derecha → izquierda</option></select></label>
+          <label>Flotación <span><input type="range" min="0" max="0.3" step="0.005" data-lighting="orbitFloat"><output></output></span></label>
+        </details>` : `
           <label>Velocidad <span><input type="range" min="0" max="5" step="0.05" data-lighting="orbitSpeed"><output></output></span></label>
           <label>Kepler <span><input type="range" min="0" max="2" step="0.05" data-lighting="orbitKepler"><output></output></span></label>
           <label>Inclinación <span><input type="range" min="0" max="85" step="1" data-lighting="orbitTilt"><output></output></span></label>
@@ -2419,7 +2456,7 @@ ${stonePositionsMarkup(1)}
           <label>Rotación propia <span><input type="range" min="0" max="10" step="0.1" data-lighting="spinSpeed"><output></output></span></label>
           <label>Líneas órbita <span><input type="range" min="0" max="1" step="0.05" data-lighting="orbitLineOpacity"><output></output></span></label>
           <label class="is-color">Color líneas <input type="color" data-lighting="orbitLineColor"></label>
-        </details>
+        </details>`}
         <details><summary>Estrellas fugaces</summary>
           <label class="is-boolean">Activas <input type="checkbox" data-lighting="shootingEnabled"></label>
           <label>Pausa mín s <span><input type="range" min="0" max="30" step="0.5" data-lighting="shootingPauseMin"><output></output></span></label>
@@ -2448,14 +2485,16 @@ ${stonePositionsMarkup(1)}
           <label>Borde difuso <span><input type="range" min="0" max="1" step="0.01" data-lighting="sunSoftEdge"><output></output></span></label>
           <label>Grano sol <span><input type="range" min="0" max="0.4" step="0.01" data-lighting="sunSoftGrain"><output></output></span></label>
           <label>Textura sol <span><input type="range" min="0" max="1" step="0.01" data-lighting="sunSoftTexture"><output></output></span></label>
-          <label>Brillo sol <span><input type="range" min="0.5" max="1.5" step="0.01" data-lighting="sunSoftBrightness"><output></output></span></label>
+          <label>Brillo sol <span><input type="range" min="0.3" max="1.5" step="0.01" data-lighting="sunSoftBrightness"><output></output></span></label>
           <label>Tamaño <span><input type="range" min="0.2" max="3" step="0.01" data-lighting="sunSize"><output></output></span></label>
-          <label>Emisión <span><input type="range" min="0" max="10" step="0.05" data-lighting="sunEmissive"><output></output></span></label>
-          <label class="is-color">Color emisión <input type="color" data-lighting="sunEmissiveColor"></label>
-          <label>Rotación <span><input type="range" min="0" max="5" step="0.05" data-lighting="sunSpin"><output></output></span></label>
+          <label class="is-color">Color sol <input type="color" data-lighting="sunEmissiveColor"></label>
           <label>Halo tamaño <span><input type="range" min="1" max="8" step="0.05" data-lighting="sunGlowSize"><output></output></span></label>
           <label>Halo intensidad <span><input type="range" min="0" max="3" step="0.05" data-lighting="sunGlowIntensity"><output></output></span></label>
           <label class="is-color">Color halo <input type="color" data-lighting="sunGlowColor"></label>
+          </details>
+          <details class="lighting-panel__subgroup"><summary>Solo estilo Textura</summary>
+          <label>Emisión <span><input type="range" min="0" max="10" step="0.05" data-lighting="sunEmissive"><output></output></span></label>
+          <label>Rotación <span><input type="range" min="0" max="5" step="0.05" data-lighting="sunSpin"><output></output></span></label>
           <label>Luz a planetas <span><input type="range" min="0" max="30" step="0.1" data-lighting="sunLightIntensity"><output></output></span></label>
           <label class="is-color">Color luz <input type="color" data-lighting="sunLightColor"></label>
           </details>` : `
@@ -2470,12 +2509,12 @@ ${stonePositionsMarkup(1)}
           <label class="is-color">Color luz <input type="color" data-lighting="sunLightColor"></label>
 `}
         </details>
-        <details><summary>Sistema</summary>
+        ${IS_V3_HOME ? "" : `<details><summary>Sistema</summary>
           <label>Giro auto °/s <span><input type="range" min="-30" max="30" step="0.5" data-lighting="systemSpin"><output></output></span></label>
           <label>Flotación <span><input type="range" min="0" max="2" step="0.05" data-lighting="systemFloat"><output></output></span></label>
           <label>Vel. flotación <span><input type="range" min="0" max="3" step="0.05" data-lighting="systemFloatSpeed"><output></output></span></label>
           <label>Parallax mouse ° <span><input type="range" min="0" max="30" step="0.5" data-lighting="systemParallax"><output></output></span></label>
-        </details>
+        </details>`}
         ${IS_V3_HOME ? `<details><summary>Cielo</summary>
           <label class="is-boolean">Estrellas <input type="checkbox" data-lighting="showStars"></label>
           <label class="is-boolean">Planetas <input type="checkbox" data-lighting="showPlanets"></label>
@@ -2489,9 +2528,12 @@ ${stonePositionsMarkup(1)}
           <label>Grano <span><input type="range" min="0" max="0.6" step="0.01" data-lighting="planetGrain"><output></output></span></label>
           <label>Textura <span><input type="range" min="0" max="1" step="0.01" data-lighting="planetTexture"><output></output></span></label>
           <label>Luz propia <span><input type="range" min="0" max="1" step="0.01" data-lighting="planetGlow"><output></output></span></label>
+          <label>Luz de frente <span><input type="range" min="0" max="1.5" step="0.01" data-lighting="planetLightFront"><output></output></span></label>
           <label>Saturación <span><input type="range" min="0" max="1.5" step="0.01" data-lighting="planetSaturation"><output></output></span></label>
+          <label>Brillo <span><input type="range" min="0" max="1.5" step="0.01" data-lighting="planetBrightness"><output></output></span></label>
+          <label>Presencia <span><input type="range" min="0" max="1" step="0.01" data-lighting="planetOpacity"><output></output></span></label>
           <label class="is-boolean">Luz desde el sol <input type="checkbox" data-lighting="planetLightFromSun"></label>
-          <label>Ángulo luz ° <span><input type="range" min="0" max="360" step="1" data-lighting="planetLightAngle"><output></output></span></label>
+          <label>Ángulo luz ° (sin «desde el sol») <span><input type="range" min="0" max="360" step="1" data-lighting="planetLightAngle"><output></output></span></label>
         </details>` : ""}
         ${IS_V3_HOME ? "" : `<details><summary>Onda layout</summary>
           <label class="is-color">Color <input type="color" data-lighting="layoutWaveColor"></label>
@@ -3211,7 +3253,10 @@ ${stonePositionsMarkup(1)}
     u.uGrain.value = Number(settings.planetGrain);
     u.uTexture.value = Number(settings.planetTexture);
     u.uGlow.value = Number(settings.planetGlow);
+    u.uFront.value = Number(settings.planetLightFront ?? 0.3);
     u.uSaturation.value = Number(settings.planetSaturation);
+    u.uBrightness.value = Number(settings.planetBrightness ?? 0.3);
+    u.uOpacity.value = Number(settings.planetOpacity ?? 0.8);
     u.uFromSun.value = settings.planetLightFromSun === false ? 0 : 1;
     u.uLightAngle.value = (Number(settings.planetLightAngle) * Math.PI) / 180;
     if (this.sun && this.camera) {
@@ -3236,17 +3281,34 @@ ${stonePositionsMarkup(1)}
     const target = (this.compositionTarget ??= new THREE.Vector3());
     this.compositionTime = (this.compositionTime ?? 0) + delta;
     const [sunX, sunY, sunSize] = V3_COMPOSITION_SUN;
+    const settings = this.effectSettings ?? DEFAULT_LIGHTING;
+    const flatten = Math.max(Math.cos(THREE.MathUtils.degToRad(Number(settings.orbitSwingTilt ?? 63))), 0.08);
+    // Escala: how far the orbits open around the sun; Tamaño planetas: the planets' size (the sun's is Sol → Tamaño).
+    const spread = Number(settings.orbitSpread ?? 1);
+    const planetScale = Number(settings.planetScale ?? 1);
+    const swingDirection = settings.orbitSwingDirection === "Derecha → izquierda" ? -1 : 1;
 
     Object.entries(this.composedBodies).forEach(([key, mesh], index) => {
       const [x, y, size] = V3_COMPOSITION[key];
       const phase = index * 1.7;
-      const drift = V3_COMPOSITION_DRIFT * sunDiameter;
-      const dx = ((x - sunX) / sunSize) * sunDiameter + Math.sin(this.compositionTime * 0.21 + phase) * drift;
-      const dy = (-(y - sunY) * V3_COMPOSITION_BOX / sunSize) * sunDiameter + Math.cos(this.compositionTime * 0.17 + phase) * drift;
+      const drift = Number(settings.orbitFloat ?? V3_COMPOSITION_DRIFT) * sunDiameter;
+      let dx = ((x - sunX) / sunSize) * sunDiameter * spread + Math.sin(this.compositionTime * 0.21 + phase) * drift;
+      let dy = (-(y - sunY) * V3_COMPOSITION_BOX / sunSize) * sunDiameter * spread + Math.cos(this.compositionTime * 0.17 + phase) * drift;
+      // Orbit (30-nov): each planet glides along its own flattened orbit around the sun, a short arc left ↔ right
+      // and back (each at its own phase and pace), so the Figma composition never breaks apart.
+      const swing = Number(settings.orbitSwing ?? 0) * sunDiameter;
+      if (swing > 0) {
+        const ey = dy / flatten;
+        const r = Math.hypot(dx, ey) || 1;
+        const turn = swingDirection * (swing / r) * Math.sin(this.compositionTime * Number(settings.orbitSwingSpeed ?? 1) * 0.12 * Math.sqrt(sunDiameter / r) + phase);
+        const angle = Math.atan2(ey, dx) + turn;
+        dx = r * Math.cos(angle);
+        dy = r * Math.sin(angle) * flatten;
+      }
       target.copy(sunWorld).addScaledVector(right, dx).addScaledVector(up, dy);
       mesh.position.copy(parent.worldToLocal(target));
       mesh.geometry.computeBoundingSphere();
-      const radius = (sunDiameter * size / sunSize) / 2;
+      const radius = (sunDiameter * size / sunSize) / 2 * planetScale;
       mesh.scale.setScalar(radius / (mesh.geometry.boundingSphere.radius * parentScale));
     });
   }
