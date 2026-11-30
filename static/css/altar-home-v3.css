@@ -380,7 +380,7 @@ html.altar-home-v3 .altar-footer-min > .altar-section-grain { z-index: 1; }
 
   /* 02 (Figma 1015:19752): one Minion 19 / 152 % block in a 278 column (56 px margins), justified with each
      paragraph's last line set left; the DROP label spread across it, one empty line above the copy. */
-  html.altar-home-v3 .altar-v3-statement { height: var(--v3-statement-height); min-height: 0; padding: 0 56px; align-items: center; }
+  html.altar-home-v3 .altar-v3-statement { height: var(--v3-statement-height); min-height: 0; padding: 0 20px; align-items: center; } /* 20 px sides like the page gutter (30-nov) */
   html.altar-home-v3 .altar-v3-statement__body { gap: 1.52em; font-size: 19px; line-height: 1.52; }
   html.altar-home-v3 .altar-v3-statement__label { line-height: 1.52; letter-spacing: 0; }
 
@@ -457,3 +457,90 @@ html.altar-home-v3 .altar-manifesto__oracle { overflow: visible; }
 .altar-hero-v3__embed iframe { position: absolute; top: 50%; left: 50%; width: 133.34%; height: 100%; min-width: 100%; min-height: 75%; border: 0; translate: -50% -50%; pointer-events: none; }
 .altar-hero-v3__embed-poster { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; transition: opacity 900ms ease; }
 .altar-hero-v3__embed.is-playing .altar-hero-v3__embed-poster { opacity: 0; }
+
+/* 04 · "Compartir" under the revealed card (Figma 648:3350: Inter Light 14/20, the section's text colour, 26 below
+   the card, centred). It appears once the card shows its phrase and makes the 1080 × 1920 story (1120:26095). */
+html.altar-home-v3 body .altar-manifesto__oracle .altar-solar__fortune-share {
+  position: absolute; top: calc(100% + 26px); right: auto; left: 50%; z-index: 2;
+  display: block; width: auto; padding: 0; margin: 0;
+  translate: -50% 0; scale: 1; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity 300ms ease, visibility 0s linear 300ms;
+}
+html.altar-home-v3 body .altar-manifesto__oracle .altar-solar__fortune-cards.is-revealed .altar-solar__fortune-share {
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: opacity 450ms ease 900ms, visibility 0s linear 900ms;
+}
+html.altar-home-v3 body .altar-manifesto__oracle .altar-solar__fortune-share :is(.altar-solar__fortune-share-dot, p, button img) { display: none; }
+html.altar-home-v3 body .altar-manifesto__oracle .altar-solar__fortune-share button {
+  display: block; padding: 4px 8px; color: var(--manifesto-text, var(--v3-fg)); background: none; border: 0; border-radius: 0;
+  font: 300 14px/20px Inter, Arial, sans-serif; letter-spacing: 0; text-transform: uppercase; white-space: nowrap; cursor: pointer;
+  text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color 200ms ease;
+}
+html.altar-home-v3 body .altar-manifesto__oracle .altar-solar__fortune-share button:is(:hover, :focus-visible) { background: none; text-decoration-color: currentColor; }
+html.altar-home-v3 body .altar-manifesto__oracle .altar-solar__fortune-share button[aria-busy="true"] { opacity: .6; }
+
+/* 04 · copy legibility and hierarchy (30-nov, UX pass). Three clear levels: the wordmark, the title as a tracked
+   label, then the Minion body. Spacing grows with the level (wordmark → title 24, title → body 32), uppercase gets
+   positive tracking, the body gets a reading line height (1.6) and paragraphs a clear but shorter gap. */
+@media (min-width: 750px) {
+  html.altar-home-v3 { --m4-gap-wt: 24; --m4-title: 14; --m4-title-lh: 18; --m4-title-ls: .84; --m4-gap-tb: 32; }
+  html.altar-home-v3 .altar-v3-manifesto { font-size: max(14px, calc(var(--m4-body) * var(--m4))); line-height: 1.6; }
+  html.altar-home-v3 .altar-v3-manifesto__title { font-size: max(12px, calc(var(--m4-title) * var(--m4))); font-weight: 400; }
+  html.altar-home-v3 .altar-v3-manifesto__body p + p { margin-top: 1.25em; }
+}
+@media (min-width: 750px) and (max-width: 1199px) {
+  /* Tablet: the body was 10 px; now 15 px in a ~340 column (about 45 characters a line). */
+  html.altar-home-v3 .altar-v3-manifesto { width: calc(340 * var(--t)); margin-top: 16px; font-size: 15px; line-height: 1.6; }
+  html.altar-home-v3 .altar-v3-manifesto__title { margin-bottom: 24px; font-size: 12px; line-height: 16px; letter-spacing: .06em; }
+}
+@media (max-width: 749px) {
+  /* Mobile: wider column (20 px sides, 30-nov), 17 px body set left (justified narrow lines open rivers), a smaller tracked
+     title so it no longer reads like the body, and less air between the copy and the card. */
+  html.altar-home-v3 body.template-home .altar-manifesto-v2 { padding: 88px 20px 64px; } /* 20 px sides like the page gutter */
+  html.altar-home-v3 .altar-manifesto-v2 .altar-closing__content { gap: 80px; }
+  html.altar-home-v3 .altar-v3-manifesto { margin-top: 24px; font-size: 17px; line-height: 1.6; }
+  html.altar-home-v3 .altar-v3-manifesto__title { margin-bottom: 24px; font-size: 13px; line-height: 1.4; letter-spacing: .06em; }
+  html.altar-home-v3 .altar-v3-manifesto__body p + p { margin-top: 1.25em; }
+  html.altar-home-v3 .altar-v3-manifesto__body p:has(+ .altar-v3-manifesto__join)::before { height: 1.25em; }
+  html.altar-home-v3 :is(.altar-v3-manifesto__title, .altar-v3-manifesto__body) { text-align: left; text-align-last: auto; }
+}
+/* Entrance (02 statement and 04 copy): each piece rises 16 px and fades in, 90 ms apart (altar-site.js adds the classes; nothing hides without it). */
+:is(.altar-closing__identity, .altar-v3-statement__body).has-reveal .altar-reveal {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 700ms cubic-bezier(.2, .7, .2, 1), transform 900ms cubic-bezier(.2, .7, .2, 1);
+  transition-delay: calc(var(--reveal-i, 0) * 90ms);
+}
+:is(.altar-closing__identity, .altar-v3-statement__body).has-reveal.is-revealed .altar-reveal { opacity: 1; transform: none; }
+/* Off screen it resets at once (no delay), ready to play again. */
+:is(.altar-closing__identity, .altar-v3-statement__body).has-reveal:not(.is-revealed) .altar-reveal { transition-duration: 0s; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) { :is(.altar-closing__identity, .altar-v3-statement__body).has-reveal .altar-reveal { opacity: 1; transform: none; transition: none; } }
+
+/* 04 · story preview before sharing (30-nov). Backdrop in the page's own colours (sage by day, navy by night), the
+   9:16 image as large as fits, then Cerrar · Descargar. Inter Light like the nav. */
+.altar-share-preview {
+  position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; padding: 24px 20px;
+  background: color-mix(in srgb, var(--v3-bg, #c6ca9f) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  color: var(--v3-fg, #091e2b); opacity: 0; transition: opacity 250ms ease;
+}
+.altar-share-preview.is-open { opacity: 1; }
+.altar-share-preview[hidden] { display: none; }
+html.has-share-preview, html.has-share-preview body { overflow: hidden; }
+.altar-share-preview__panel {
+  display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 100%;
+  transform: translateY(12px) scale(.98); transition: transform 350ms cubic-bezier(.2, .7, .2, 1);
+}
+.altar-share-preview.is-open .altar-share-preview__panel { transform: none; }
+.altar-share-preview__image {
+  display: block; height: min(70vh, 70svh, 720px); width: auto; max-width: 100%; aspect-ratio: 9 / 16;
+  border-radius: 12px; box-shadow: 0 18px 50px rgb(0 0 0 / .28); -webkit-touch-callout: default; user-select: auto;
+}
+.altar-share-preview__actions { display: flex; gap: 12px; }
+.altar-share-preview__actions button {
+  min-width: 128px; height: 44px; padding: 0 20px; border: 1px solid currentColor; border-radius: 4px;
+  color: inherit; background: none; font: 300 12.75px/1 Inter, Arial, sans-serif; text-transform: uppercase; cursor: pointer;
+}
+.altar-share-preview__actions .altar-share-preview__send { color: var(--v3-bg, #c6ca9f); background: var(--v3-fg, #091e2b); border-color: var(--v3-fg, #091e2b); }
+.altar-share-preview__actions button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .altar-share-preview, .altar-share-preview__panel { transition: none; } }

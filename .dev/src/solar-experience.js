@@ -3943,6 +3943,12 @@ ${stonePositionsMarkup(1)}
         this.prepareNextFortunePhrase(flipMs + 100);
       }
       setFocused(flipped);
+      // v3 reveals the phrase in place (section 04): "Compartir" shows under the card while it is face up.
+      if (this.cardRoot !== this.root && cardsContainer) {
+        cardsContainer.classList.toggle("is-revealed", flipped);
+        if (flipped) this.showFortuneShare?.();
+        else this.hideFortuneShare?.();
+      }
       flip.classList.toggle("is-flipped", flipped);
       flip.setAttribute("aria-pressed", String(flipped));
       flip.setAttribute("aria-label", flipped ? "Volver al frente de la carta" : "Revelar frase");
@@ -4068,6 +4074,11 @@ ${stonePositionsMarkup(1)}
       const blob = this.fortuneShareBlob ?? (await capture());
       button.removeAttribute("aria-busy");
       if (!blob) return;
+      // v3: show the story first, so the visitor sees what they are about to share or save.
+      if (this.cardRoot !== this.root) {
+        openSharePreview(blob, button);
+        return;
+      }
       const file = new File([blob], SHARE_FILE_NAME, { type: blob.type });
       if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
         try {
@@ -4090,6 +4101,7 @@ ${stonePositionsMarkup(1)}
   // the live 3D layer (planets wherever they are now), the film grain, then the card in high resolution.
   async composeFortuneShare(handle) {
     const effect = this.foilCards?.find((item) => item.card.classList.contains("altar-solar__fortune-face--back"));
+    if (effect && this.cardRoot !== this.root) return this.composeFortuneStory(effect, handle);
     if (!effect || !this.renderer) return null;
     await document.fonts?.load(`300 ${SHARE_HANDLE_SIZE}px Inter`).catch(() => {});
 
@@ -4169,6 +4181,65 @@ ${stonePositionsMarkup(1)}
       context.fillText(handle.toLocaleUpperCase("es"), SHARE_WIDTH / 2, SHARE_HANDLE_Y);
     }
 
+    return new Promise((resolve) => output.toBlob(resolve, "image/jpeg", 0.92));
+  }
+
+  // v3 story (Figma 1120:26095, 1080 × 1920): section 04's background for the current layout (day: peach → sage,
+  // night: green → navy, both at 30 %) with its grain, the revealed card (840 wide, centred, its phrase and figure)
+  // and the handle under it. Same image from desktop, tablet and phone.
+  async composeFortuneStory(effect, handle) {
+    await document.fonts?.load(`300 ${SHARE_HANDLE_SIZE}px Inter`).catch(() => {});
+    const output = document.createElement("canvas");
+    output.width = SHARE_WIDTH;
+    output.height = SHARE_HEIGHT;
+    const context = output.getContext("2d");
+    const htmlStyle = getComputedStyle(document.documentElement);
+    const css = (name, fallback) => htmlStyle.getPropertyValue(name).trim() || fallback;
+    const night = document.documentElement.dataset.altarHomeLayout === "b";
+
+    const gradient = context.createLinearGradient(0, 0, 0, SHARE_HEIGHT);
+    gradient.addColorStop(0, css("--v3-m4-top", night ? "#7e9079" : "#e4a980"));
+    gradient.addColorStop(0.3, css("--v3-m4-bottom", night ? "#091e2b" : "#b7c29f"));
+    gradient.addColorStop(1, css("--v3-m4-bottom", night ? "#091e2b" : "#b7c29f"));
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
+
+    // Grain over the colour, under the card (as on every section).
+    context.save();
+    context.globalCompositeOperation = css("--v3-grain-blend", night ? "screen" : "multiply");
+    context.globalAlpha = parseFloat(css("--section-grain-opacity", "")) || parseFloat(css("--grain-opacity", "")) || DEFAULT_LIGHTING.grainOpacity;
+    context.fillStyle = context.createPattern(grainTile(), "repeat");
+    context.fillRect(0, 0, SHARE_WIDTH, SHARE_HEIGHT);
+    context.restore();
+
+    // The card, re-rendered at the story size with its current phrase and figure.
+    const { renderer, scene, camera } = effect;
+    const pixelRatio = renderer.getPixelRatio();
+    const cardHeight = (SHARE_CARD_WIDTH * 358) / 236;
+    const cardX = (SHARE_WIDTH - SHARE_CARD_WIDTH) / 2;
+    const cardY = SHARE_STORY_CARD_Y;
+    renderer.setPixelRatio(SHARE_CARD_WIDTH / 236);
+    renderer.setSize(236, 358, false);
+    renderer.render(scene, camera);
+    context.save();
+    context.beginPath();
+    context.roundRect?.(cardX, cardY, SHARE_CARD_WIDTH, cardHeight, (SHARE_CARD_WIDTH * 12) / 236);
+    if (context.roundRect) context.clip();
+    context.drawImage(renderer.domElement, cardX, cardY, SHARE_CARD_WIDTH, cardHeight);
+    context.restore();
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(236, 358, false);
+    renderer.render(scene, camera);
+
+    if (handle) {
+      context.font = `300 ${SHARE_HANDLE_SIZE}px Inter, Arial, Helvetica, sans-serif`;
+      if ("letterSpacing" in context) context.letterSpacing = "-0.33px";
+      // Night: Figma's #FFF3A9; day: the section's ink.
+      context.fillStyle = night ? "#fff3a9" : css("--v3-fg", "#091e2b");
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(handle.toLocaleUpperCase("es"), SHARE_WIDTH / 2, SHARE_STORY_HANDLE_Y);
+    }
     return new Promise((resolve) => output.toBlob(resolve, "image/jpeg", 0.92));
   }
 
@@ -4781,6 +4852,67 @@ const SHARE_CARD_WIDTH = 840;
 const SHARE_HANDLE_SIZE = 30;
 const SHARE_HANDLE_Y = 1660.5;
 const SHARE_FILE_NAME = "altar-carta.jpg";
+// v3 · preview of the story before saving (30-nov): the 1080 × 1920 image on a dimmed backdrop, "Cerrar" and
+// "Descargar" (downloads altar-carta.jpg). On phones the image can also be long-pressed to save it. Built once, reused.
+let sharePreview = null;
+function openSharePreview(blob, opener) {
+  if (!sharePreview) {
+    const root = document.createElement("div");
+    root.className = "altar-share-preview";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", "Vista previa para compartir");
+    root.hidden = true;
+    root.innerHTML = `
+      <div class="altar-share-preview__panel">
+        <img class="altar-share-preview__image" alt="Tu carta de Altar">
+        <div class="altar-share-preview__actions">
+          <button type="button" class="altar-share-preview__close" data-share-preview-close><span class="altar-es">Cerrar</span><span class="altar-en">Close</span></button>
+          <button type="button" class="altar-share-preview__send" data-share-preview-send><span class="altar-es">Descargar</span><span class="altar-en">Download</span></button>
+        </div>
+      </div>`;
+    document.body.append(root);
+    const image = root.querySelector("img");
+    const send = root.querySelector("[data-share-preview-send]");
+    const closeButton = root.querySelector("[data-share-preview-close]");
+    const state = { root, image, send, closeButton, blob: null, url: "", opener: null };
+    state.close = () => {
+      root.classList.remove("is-open");
+      document.documentElement.classList.remove("has-share-preview");
+      setTimeout(() => {
+        if (root.classList.contains("is-open")) return;
+        root.hidden = true;
+        if (state.url) URL.revokeObjectURL(state.url);
+        state.url = "";
+      }, 300);
+      state.opener?.focus?.({ preventScroll: true });
+    };
+    closeButton.addEventListener("click", state.close);
+    root.addEventListener("click", (event) => { if (event.target === root) state.close(); });
+    root.addEventListener("keydown", (event) => { if (event.key === "Escape") state.close(); });
+    send.addEventListener("click", () => {
+      const link = Object.assign(document.createElement("a"), { href: state.url, download: SHARE_FILE_NAME });
+      document.body.append(link);
+      link.click();
+      link.remove();
+    });
+    sharePreview = state;
+  }
+  const state = sharePreview;
+  if (state.url) URL.revokeObjectURL(state.url);
+  state.blob = blob;
+  state.url = URL.createObjectURL(blob);
+  state.opener = opener;
+  state.image.src = state.url;
+  state.root.hidden = false;
+  document.documentElement.classList.add("has-share-preview");
+  requestAnimationFrame(() => state.root.classList.add("is-open"));
+  state.send.focus({ preventScroll: true });
+}
+
+// v3 story (Figma 1120:26095): card top at 323, handle line (45 tall) from 1655.
+const SHARE_STORY_CARD_Y = 323;
+const SHARE_STORY_HANDLE_Y = 1677.5;
 // The CSS glow gradient (.altar-solar__glow): offset → share of the color still opaque.
 const SKY_GLOW_STOPS = [[0, 1], [0.167, 0.88], [0.333, 0.61], [0.5, 0.32], [0.667, 0.135], [0.833, 0.044], [1, 0]];
 

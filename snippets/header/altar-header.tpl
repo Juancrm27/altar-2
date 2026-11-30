@@ -65,7 +65,7 @@
 			</nav>
 
 			<button type="button" class="altar-nav__menu-toggle" data-altar-menu-toggle aria-expanded="false" aria-controls="altar-nav-panel-{{ section.id }}">
-				<span class="altar-nav__menu-open">Menu</span><span class="altar-nav__menu-close"><span class="altar-es">Cerrar</span><span class="altar-en">Close</span></span>
+				<span class="altar-nav__menu-open">Menu</span><span class="altar-nav__menu-close"><svg class="altar-nav__menu-x" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg><span class="altar-nav__sr"><span class="altar-es">Cerrar menú</span><span class="altar-en">Close menu</span></span></span>
 			</button>
 
 			<div class="altar-nav__commerce" {% if utilities_block %}{{ utilities_block | block_attributes }}{% endif %}>
@@ -75,8 +75,10 @@
 					{% set altar_on_search = template == 'search' %}
 					<button type="button" class="altar-nav__search" data-altar-search-open aria-expanded="{{ altar_on_search ? 'true' : 'false' }}" aria-controls="altar-search-{{ section.id }}"><span class="altar-es">Buscar</span><span class="altar-en">Search</span></button>
 					<form class="altar-nav__search-form" id="altar-search-{{ section.id }}" action="{{ store.search_url }}" method="get" role="search" data-altar-search-form{% if altar_on_search %} data-altar-search-results="{{ store.products_url }}"{% else %} hidden{% endif %}>
-						<input class="altar-nav__search-input" type="search" name="q" autocomplete="off" placeholder="Buscar" data-placeholder-es="Buscar" data-placeholder-en="Search" aria-label="Buscar"{% if altar_on_search %} value="{{ query }}"{% endif %}>
-						{# Open search: the magnifier becomes an X that closes it (Enter / the keyboard's search key submits). #}
+						<input class="altar-nav__search-input" type="search" name="q" enterkeyhint="search" autocomplete="off" placeholder="Buscar" data-placeholder-es="Buscar" data-placeholder-en="Search" aria-label="Buscar"{% if altar_on_search %} value="{{ query }}"{% endif %}>
+						{# Open search: the magnifier becomes an X that closes it (Enter / the keyboard's search key submits). Tablet/mobile also
+						   show a magnifier submit button beside the field, and the MENU X closes it. #}
+						<button type="submit" class="altar-nav__search-submit">{{ altar_search_icon }}<span class="altar-nav__sr"><span class="altar-es">Buscar</span><span class="altar-en">Search</span></span></button>
 						<button type="button" class="altar-nav__search-close" data-altar-search-close><svg class="altar-nav__close-icon" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg><span class="altar-nav__sr"><span class="altar-es">Cerrar búsqueda</span><span class="altar-en">Close search</span></span></button>
 					</form>
 				</div>

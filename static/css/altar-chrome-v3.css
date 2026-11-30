@@ -67,9 +67,15 @@ html.is-altar-home:not(.altar-home-v3) .altar-nav--v3 .altar-nav__layout-switch 
 :root .altar-nav--v3 .altar-nav__count::before { content: "("; }
 :root .altar-nav--v3 .altar-nav__count::after { content: ")"; }
 :root .altar-nav--v3 .altar-nav__menu-toggle { display: none; }
+/* Open menu / search: MENU turns into an X (30-nov, no "Cerrar" word). The word keeps its room (hidden) and the X sits
+   centred over it, so nothing in the bar shifts. */
+:root .altar-nav--v3 .altar-nav__menu-toggle { position: relative; }
 :root .altar-nav--v3 .altar-nav__menu-close { display: none; }
-:root .altar-nav--v3:is(.is-menu-open, .is-search-open) .altar-nav__menu-open { display: none; }
-:root .altar-nav--v3:is(.is-menu-open, .is-search-open) .altar-nav__menu-close { display: inline; }
+:root .altar-nav--v3:is(.is-menu-open, .is-search-open) .altar-nav__menu-open { visibility: hidden; }
+:root .altar-nav--v3:is(.is-menu-open, .is-search-open) .altar-nav__menu-close { position: absolute; inset: 0; display: grid; place-items: center; }
+:root .altar-nav--v3 .altar-nav__menu-x { display: block; width: 12px; height: 12px; }
+.altar-nav--v3:is(.is-menu-open, .is-search-open) .altar-nav__menu-x { animation: altar-search-x-in .32s cubic-bezier(.33, 0, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .altar-nav--v3 .altar-nav__menu-x { animation: none !important; } }
 
 /* Search, inline (Figma Estado=Buscar abierto): the word turns into a 240px underline field with its magnifier. */
 .altar-nav--v3 .altar-nav__search-slot { display: flex; align-items: center; }
@@ -110,8 +116,13 @@ html.is-altar-home:not(.altar-home-v3) .altar-nav--v3 .altar-nav__layout-switch 
 
   /* Menú abierto: a full-width rule, then one 48px row — Colección · Collab · Hola · Ingresar · magnifier. */
   /* The open menu gets the page colour behind it, so the row reads over the hero. */
-  :root .altar-nav.altar-nav--v3.is-menu-open { background: var(--chrome-bg); }
-  :root .altar-nav--v3.is-menu-open .altar-nav__panel { display: block; padding: 0; border-top: 1px solid currentColor; background: none; }
+  /* One flat colour for the whole open menu (bar + row), the language's own: ES sage, EN navy. No texture. Every
+     item in the same Inter Light 12.75 and full colour, so the row reads as one level of navigation. */
+  html body .altar-nav.altar-nav--v3.is-menu-open { color: var(--chrome-fg); background: var(--chrome-bg) !important; background-image: none !important; }
+  html body .altar-nav.altar-nav--v3.is-menu-open::before, html body .altar-nav.altar-nav--v3.is-menu-open::after { content: none !important; }
+  html body .altar-nav.altar-nav--v3.is-menu-open .altar-nav__panel { display: block; padding: 0; color: var(--chrome-fg); border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); background: var(--chrome-bg) !important; }
+  html body .altar-nav.altar-nav--v3.is-menu-open :is(.altar-nav__bar, .altar-nav__panel-row) a,
+  html body .altar-nav.altar-nav--v3.is-menu-open .altar-nav__panel-row :is(a, button) { opacity: 1; font: 300 12.75px/24px Inter, Arial, sans-serif; letter-spacing: 0; }
   .altar-nav--v3 .altar-nav__panel-row { display: flex; height: 48px; padding: 0 var(--chrome-gutter); align-items: center; justify-content: space-between; gap: 12px; }
   :root .altar-nav--v3 .altar-nav__panel-search { display: grid; width: 24px; height: 24px; margin-right: -6px; place-items: center; }
 
@@ -156,6 +167,12 @@ html.is-altar-home:not(.altar-home-v3) .altar-nav--v3 .altar-nav__layout-switch 
 /* Cartas/Newsletter keeps the width of its longer word (no jump on the language switch), but its text starts at the
    left edge, on the line of ©2026 below — not centred in that slot. */
 .altar-footer--v3 .altar-footer__links > :first-child { justify-items: start; }
+/* Mobile (30-nov): five words across a narrow row read best with equal gaps between them. Cartas/Newsletter takes
+   only its own word's width here (not the longer word's), so space-between spreads the five evenly. */
+@media (max-width: 749px) {
+  :root:not([data-altar-home-layout="b"]) .altar-footer--v3 .altar-footer__links > :first-child > .altar-en,
+  :root[data-altar-home-layout="b"] .altar-footer--v3 .altar-footer__links > :first-child > .altar-es { display: none !important; }
+}
 
 .altar-footer--v3 .altar-footer__legal-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 10px; line-height: 16px; letter-spacing: .2px; text-transform: none; }
 .altar-footer--v3 .altar-footer__brand { display: flex; align-items: center; gap: 24px; }
@@ -213,3 +230,18 @@ html.is-altar-commerce .altar-page-grain .altar-section-grain { opacity: var(--a
 /* Ingresar / Log in carries its own display (block, hidden on phones), so it gets the stacked cell explicitly on desktop. */
 @media (min-width: 1024px) { :root .altar-nav--v3 .altar-nav__account:has(> .altar-es):has(> .altar-en) { display: inline-grid; } }
 .site-footer .altar-footer--v3 .altar-footer__submit:has(> .altar-es):has(> .altar-en) { display: inline-grid; }
+
+/* Mobile/tablet search (30-nov): the open search gets the language's flat colour behind it (it read over photos), one
+   X only (MENU's, which closes it), a magnifier button that submits beside the field, and a 16 px field so iOS does
+   not zoom the page when it is tapped. Desktop keeps its field + X. */
+.altar-nav--v3 .altar-nav__search-submit { display: none; }
+@media (max-width: 1023px) {
+  html body .altar-nav.altar-nav--v3.is-search-open { color: var(--chrome-fg); background: var(--chrome-bg) !important; background-image: none !important; }
+  html body .altar-nav.altar-nav--v3.is-search-open::before, html body .altar-nav.altar-nav--v3.is-search-open::after { content: none !important; }
+  :root .altar-nav--v3 .altar-nav__search-form .altar-nav__search-close { display: none; }
+  :root .altar-nav--v3 .altar-nav__search-form .altar-nav__search-submit { display: grid; width: 44px; height: 44px; flex: 0 0 44px; margin: -10px -14px -10px 0; padding: 0; place-items: center; border: 0; color: inherit; background: none; cursor: pointer; }
+  .altar-nav--v3 .altar-nav__search-submit svg { width: 14px; height: 14px; }
+  .altar-nav--v3 .altar-nav__search-form { height: 36px; border-bottom-color: color-mix(in srgb, currentColor 35%, transparent); }
+  .altar-nav--v3 .altar-nav__search-form:focus-within { border-bottom-color: currentColor; }
+  :root .altar-nav.altar-nav--v3 .altar-nav__search-input { height: 28px; font-size: 16px; line-height: 28px; }
+}

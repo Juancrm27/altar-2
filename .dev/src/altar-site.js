@@ -144,6 +144,46 @@
     updateLiveDates();
     initNewsletterPreview();
     scheduleHeaderTheme();
+    initManifestoReveal();
+  }
+
+  // Home 02 and 04 · the pieces of the copy rise in one after another each time it comes into view (30-nov):
+  // 02 the "Drop N.º I" label then the statement, 04 the wordmark, the title and each paragraph. Without JS or with
+  // reduced motion everything is simply shown.
+  function initManifestoReveal() {
+    revealInView(".altar-v3-statement__body", (block) => [
+      [block.querySelector(".altar-v3-statement__label"), 0],
+      ...Array.from(block.querySelectorAll(".altar-v3-justified > p"), (item, index) => [item, index + 1]),
+    ]);
+    revealInView(".altar-manifesto-v2 .altar-closing__identity", (block) => {
+      const items = [[block.querySelector(".altar-closing__wordmark"), 0]];
+      // Each language has its own title and paragraphs: number them per language so both start right away.
+      block.querySelectorAll(".altar-v3-manifesto").forEach((copy) => {
+        copy.querySelectorAll(".altar-v3-manifesto__title, .altar-v3-manifesto__body > p").forEach((item, index) => items.push([item, index + 1]));
+      });
+      return items;
+    });
+  }
+
+  function revealInView(selector, itemsFor) {
+    const block = document.querySelector(selector);
+    if (!block || block.dataset.revealReady || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    block.dataset.revealReady = "true";
+    itemsFor(block).forEach(([item, index]) => {
+      if (!item) return;
+      item.classList.add("altar-reveal");
+      item.style.setProperty("--reveal-i", index);
+    });
+    block.classList.add("has-reveal");
+    // Replays every visit: plays as the copy comes in, resets only once it is fully off screen (so it never fades
+    // out in sight), and plays again when the visitor scrolls back to it.
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.15) block.classList.add("is-revealed");
+      else if (!entry.isIntersecting) block.classList.remove("is-revealed");
+    }, { threshold: [0, 0.15], rootMargin: "0px 0px -8% 0px" });
+    observer.observe(block);
   }
 
   window.addEventListener("scroll", scheduleHeaderTheme, { passive: true });
