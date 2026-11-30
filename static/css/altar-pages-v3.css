@@ -995,3 +995,8 @@ html body .section-main-product .altar-product .product-payment-discount-price *
 html body :is(.altar-shop-grid, .section-related-products, .altar-search-suggestions, .section-product-list, .js-quickshop-modal, #quickshop-modal) :is(.product-item-payment-discount, .product-item-payment-discount *, .product-payment-discount-price, .product-payment-discount-price *) {
   color: var(--altar-payment-discount) !important; opacity: 1 !important;
 }
+
+/* Product cards (30-nov): only name, price and colours. No payment-method price, instalments, discount badge, crossed
+   out price or "only N left" line. "Agotado / Sold out" stays (it says the product cannot be bought). The product page
+   keeps all of it. */
+html body :is(.altar-shop-grid, .section-related-products, .altar-search-suggestions, .section-product-list) .product-item :is(.product-item-payment-discount, .product-item-installments, .product-item-discount, .product-item-price-compare, .product-item-stock-notice:not(.altar-sold-out)) { display: none !important; }
