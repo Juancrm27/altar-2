@@ -836,10 +836,10 @@ const V3_NIGHT_LIGHTING = {
   sunSoftBrightness: 0.64,
   sunGlowIntensity: 0.26,
   sunGlowSize: 2.65,
-  // Calmer stars (30-nov): slower, softer twinkle and a slower drift.
+  // Calmer stars (30-nov): slower, softer twinkle. Night stars stay still, they only twinkle (3-dic, client).
   twinkleSpeed: 2.5,
   twinkleAmount: 0.25,
-  starDrift: 0.35,
+  starDrift: 0,
   // Night: sun, planets, stars and shooting stars (Sofi).
   shootingEnabled: true,
   shootingPauseMin: V3_LIGHTING.shootingPauseMin,
