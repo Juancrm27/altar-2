@@ -5000,16 +5000,23 @@ function parseCsv(text) {
   return rows;
 }
 
+// The sheet may come with a header row (id · elemento · frase · … · estado) or without one (since Dec 2026 it is
+// just id · elemento · frase). With a header, its columns are used and, if there is an "estado" column, only rows
+// marked "activa"; without one, columns are id · elemento · frase and every row with a phrase is used.
 function oraclePhrasesFromCsv(text) {
-  const [header = [], ...rows] = parseCsv(text);
-  const column = (name) => header.findIndex((cell) => cell.trim().toLowerCase() === name);
-  const phraseColumn = column("frase");
-  const stateColumn = column("estado");
-  const elementColumn = column("elemento");
-  if (phraseColumn < 0 || stateColumn < 0) return [];
+  let rows = parseCsv(text);
+  const header = (rows[0] || []).map((cell) => cell.trim().toLowerCase());
+  const hasHeader = header.includes("frase");
+  if (hasHeader) rows = rows.slice(1);
+  const phraseColumn = hasHeader ? header.indexOf("frase") : 2;
+  const elementColumn = hasHeader ? header.indexOf("elemento") : 1;
+  const stateColumn = hasHeader ? header.indexOf("estado") : -1;
+  const seen = new Set();
   return rows
-    .filter((row) => (row[stateColumn] || "").trim().toLowerCase() === "activa" && (row[phraseColumn] || "").trim())
-    .map((row) => ({ text: row[phraseColumn].trim().replace(/\s+/g, " "), element: (row[elementColumn] || "").trim().toLowerCase() || null }));
+    .filter((row) => (row[phraseColumn] || "").trim())
+    .filter((row) => stateColumn < 0 || (row[stateColumn] || "").trim().toLowerCase() === "activa")
+    .map((row) => ({ text: row[phraseColumn].trim().replace(/\s+/g, " "), element: (row[elementColumn] || "").trim().toLowerCase() || null }))
+    .filter((phrase) => !seen.has(phrase.text) && seen.add(phrase.text));
 }
 
 function readOracleCache() {
