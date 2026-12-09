@@ -673,7 +673,8 @@ body.template-page .user-content img { max-width: 100%; height: auto; }
 .section-main-product .altar-product .btn-variant .btn-variant-content { font-size: 16px; line-height: 1.3; text-transform: none; }
 .section-main-product .altar-product .btn-variant.selected { background: transparent; }
 .section-main-product .altar-product .btn-variant.selected .btn-variant-content { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.section-main-product .altar-product .btn-variant.btn-variant-no-stock .btn-variant-content { text-decoration: line-through; }
+.section-main-product .altar-product .btn-variant.btn-variant-no-stock { text-decoration: none; } /* sold out = one diagonal stroke only, like the colour circles (Sofi 9-dic: «lo tacha dos veces», likes the diagonal); altar.css adds a line-through on top of Ipanema's diagonal */
+.section-main-product .altar-product .btn-variant.btn-variant-no-stock .btn-variant-content { text-decoration: none; }
 .section-main-product .altar-product .btn-variant:hover .btn-variant-content { text-decoration-line: underline; }
 /* colour: circles (Figma «Producto / Color», feedback Sofi 27-nov). The label always shows the chosen colour
    («color: Verde agua»; store.js updates it on click/tap, which is how mobile shows the name). 28px hit area, 20px
